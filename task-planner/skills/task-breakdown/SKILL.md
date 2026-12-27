@@ -128,8 +128,9 @@ This applies to all task decompositions regardless of scope or complexity.
      - `hints`: the **Hints** list (expand or trim to fit the task scope)
      - `references`: the **References** file:line citations
      - `pre_implementation_checklist`: derive 2–4 items from the hints and references (e.g., "Confirm X exists", "Read Y before editing Z")
-2. Self-evaluate the task list according to the "6 Perspectives for Evaluating a Task List" section in `references/decomposition-guidelines.md`.
-3. Present evaluation results (granularity check, cohesion check, independence check, dependency mapping, improvement proposals, educational context check) to the user.
+   - For each task, decide how it will be verified and record it as `verification` (see `references/issue-schema.md`): `test`, `unchanged`, or `check`, chosen by the table in "Choosing the Verification Criterion" in `../github-issue-creator/SKILL.md`. A bug fix in how code behaves is always `test`.
+2. Self-evaluate the task list according to the "7 Perspectives for Evaluating a Task List" section in `references/decomposition-guidelines.md`.
+3. Present evaluation results (granularity check, cohesion check, independence check, dependency mapping, improvement proposals, educational context check, verification check) to the user.
 4. Obtain approval for the Issue structure using `AskUserQuestion`.
    - Example options: `["はい、このタスク分解でIssueを作成してください", "調整が必要です"]`
 
@@ -145,7 +146,7 @@ This applies to all task decompositions regardless of scope or complexity.
 2. Pass the following information to the skill:
    - Summary of finalized requirements
    - Selected architecture approach
-   - Task list (title, summary, and dependencies for each task)
+   - Task list (title, summary, verification, and dependencies for each task)
    - See `references/issue-schema.md` for the `changed_files` format
 
 3. Organize the Issue URLs returned by the skill and present them to the user.

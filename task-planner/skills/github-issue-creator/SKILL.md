@@ -25,7 +25,7 @@ The following information is passed from the caller (confirm with the user if mi
 
 - **Requirements summary**: Feature overview, target users, key specifications
 - **Adopted architecture**: Selected approach and its design policy
-- **Task list**: Title, summary, changed files, and dependencies for each task
+- **Task list**: Title, summary, changed files, how to verify it, and dependencies for each task
 
 ---
 
@@ -39,6 +39,7 @@ Validation items:
 - If the optional `depends_on` field is specified for each child_issue, all referenced values must be identifiers in `child_issues`
 - If the caller explicitly passes a `dependency_table`, the dependency pairs in `dependency_table` must exactly match the dependency pairs represented by `child_issues[*].depends_on`
 - Required fields such as title and changed file paths must be present
+- If the optional `verification` field is specified, `kind` must be `test`, `unchanged`, or `check`. `how` is required for `unchanged` and `check`, and `reason` for `check`
 
 On failure: Report validation error details to the user and halt processing.
 
@@ -167,7 +168,7 @@ If `.github/ISSUE_TEMPLATE/task-child.md` exists, follow its section structure. 
 ## 受入基準
 
 - [ ] 実装が完了している
-- [ ] テストが追加・更新されている
+- [ ] [確かめ方の基準。「Choosing the Verification Criterion」に従って1つだけ書く]
 - [ ] レビュアーが変更内容を理解できる
 
 <!-- learning_context が存在する場合のみ出力する -->
@@ -209,6 +210,23 @@ gh issue create \
 `depends_on` が空または未指定の場合は `--blocked-by` を省略する。
 
 Record the created child Issue numbers with their local ID mapping.
+
+### Choosing the Verification Criterion
+
+Write exactly one verification criterion in 受入基準 for each child Issue. Go through the table from the top and use the first row that applies. If unsure, use the first row.
+
+| `kind`      | What the task does                                                                                                                                                                                                                                            | Criterion to write                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `test`      | Changes behavior: fixes a bug in how code behaves (even if only configuration values change), adds or changes conditional logic, or otherwise changes what executed code does. Scripts, hooks, and the steps and conditions of CI workflows are executed code | `- [ ] 変わった動き（<動き>）を確かめるテストが追加・更新されている`                    |
+| `unchanged` | Changes executed code or its dependencies without changing behavior: refactoring, dependency updates                                                                                                                                                          | `- [ ] 動きが変わっていないことを、<確かめ方（既存のテストの実行など）> で確かめてある` |
+| `check`     | Changes no executed code: only documents (including the wording of `SKILL.md`), configuration values other than a bug fix, or research                                                                                                                        | `- [ ] <確かめ方> で確かめてある（新しいテストは足さない。理由: <理由>）`               |
+
+- If the task has a `verification` field, use its `kind`, `how`, and `reason`. The exception is a task that the first row applies to: always write the `test` criterion for it, even if `verification` says otherwise, and tell the user that it was corrected.
+- If `how` is missing for `test`, derive `<動き>` from the task's title and summary.
+- For `unchanged`, if no existing test covers the code being changed, add `（先に、今の動きを確かめるテストを足す）` to the end of the criterion.
+- `<確かめ方>` must be something that can actually be carried out and can fail, such as running a command, an official validator, or looking at the screen.
+- For `check`, do not ask for tests anywhere else in the Issue (実装要件, 実装ヒント, 実装前チェックリスト).
+- This also applies when following `.github/ISSUE_TEMPLATE/task-child.md`: replace every line in that template that asks for tests or another check with the single criterion chosen here.
 
 ---
 

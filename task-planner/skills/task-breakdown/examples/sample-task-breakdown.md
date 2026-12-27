@@ -44,6 +44,8 @@ T1 and T2 can be implemented in parallel.
 - T2: `background` explains the benefit of isolating the API client layer. `hints` reference `src/api/client.ts` to avoid duplicating HTTP configuration. `references` include file:line pointers. `pre_implementation_checklist` has 3 items. No issues.
 - T3: `background` explains why T1 and T2 must be complete before implementation. `hints` reference existing page component patterns and router configuration. `references` include file:line pointers. `pre_implementation_checklist` has 4 items. No issues.
 
+**Verification check**: T1–T3 all change behavior, so each has a test. None of them only copies values from a document or configuration file. No issues.
+
 ---
 
 ## Phase 6 Input: github-issue-creator Payload
@@ -61,6 +63,7 @@ T1 and T2 can be implemented in parallel.
         { "path": "src/stores/favorites.ts", "op": "CREATE" },
         { "path": "src/stores/favorites.test.ts", "op": "CREATE" }
       ],
+      "verification": { "kind": "test", "how": "お気に入りの登録・解除・一覧取得で、状態が正しく変わる" },
       "requirements": [
         "favoritesストアを作成し、登録済みアイテムIDの配列を状態として保持する",
         "addFavorite / removeFavorite / fetchFavorites アクションを実装する",
@@ -95,6 +98,7 @@ T1 and T2 can be implemented in parallel.
         { "path": "src/api/favorites.ts", "op": "CREATE" },
         { "path": "src/api/favorites.test.ts", "op": "CREATE" }
       ],
+      "verification": { "kind": "test", "how": "お気に入りAPIを正しいパスとメソッドで呼び出し、結果を返す" },
       "requirements": [
         "GET /favorites, POST /favorites/:id, DELETE /favorites/:id の呼び出し関数を実装する",
         "エラーハンドリングを共通のAPIクライアントパターンに合わせる",
@@ -129,6 +133,7 @@ T1 and T2 can be implemented in parallel.
         { "path": "src/pages/FavoritesPage.test.ts", "op": "CREATE" },
         { "path": "src/router/index.ts", "op": "MODIFY" }
       ],
+      "verification": { "kind": "test", "how": "お気に入り登録した商品が一覧に表示される" },
       "requirements": [
         "FavoritesPage コンポーネントを作成し、favoritesストアと連携する",
         "/favorites ルートをルーターに追加する",
