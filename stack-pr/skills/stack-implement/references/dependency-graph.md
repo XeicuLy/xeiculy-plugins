@@ -122,6 +122,6 @@ Result: **`#99 → #100 → #104 → #106`**. The Output Format example above sh
 
 ## Additional Resources
 
-- **`stack-workflow.md`** — gh-stack delegation table consumed alongside this file by `stack-implement/SKILL.md` (added in a later Issue)
+- **`stack-workflow.md`** — gh-stack delegation table consumed alongside this file by `stack-implement/SKILL.md`
 - **`task-planner/skills/task-breakdown/references/issue-schema.md`** — `dependency_table` field definition used in Step 4
 - **`task-planner/skills/github-issue-creator/SKILL.md`** — the "no dependencies first" ordering rule this algorithm generalizes

@@ -103,7 +103,7 @@ Conventional Commits 規約に従ったコミット作成・プッシュ・PR �
 - 承認された順序に沿って、Issueごとに `dev-workflow:implement-issue` → `/create-commit:commit` → gh-stack公式skillのループを実行し、実装・コミット・push まで一気通貫で進める
 - 実装順序のユーザー承認ゲートと、失敗時の安全な中断・再開に対応
 
-**前提条件:** `gh` CLI インストール済み・GitHub 認証済み・`gh extension install github/gh-stack` と `gh skill install github/gh-stack skills/gh-stack/SKILL.md --agent claude-code` 実行済み・`dev-workflow`・`create-commit` インストール済み
+**前提条件:** `gh` CLI インストール済み・GitHub 認証済み・`gh extension install github/gh-stack` と `gh skill install github/gh-stack skills/gh-stack/SKILL.md --agent claude-code --scope user` 実行済み・`dev-workflow`・`create-commit` インストール済み
 
 ### [tech-adr](./tech-adr)
 
