@@ -79,15 +79,16 @@ Pass the Pre-Phase issue information as requirements and proceed from Phase 1 (D
 
 ## Implementation Phase TDD Cycle (overrides feature-dev Phase 5)
 
-Complete each acceptance criterion one at a time using RED → GREEN → REFACTOR.
+Read `../../references/tdd-cycle.md` first and follow it:
 
-See `../../references/tdd-cycle.md` for the full rules.
+1. Before implementing, decide for each acceptance criterion whether it needs a test, and show the user the decision table (for criteria without a test, how they will be checked and why no test is needed). Include it when asking for approval to start implementation.
+2. Complete each acceptance criterion one at a time: RED → GREEN → REFACTOR if it needs a test, the decided check if it does not.
 
 ---
 
 ## Post-Phase: Completion Check
 
-Once all acceptance criteria are GREEN:
+Once every acceptance criterion is GREEN — its test passes, or it has been confirmed by the check decided in advance:
 
 ### Handling Hidden Requirements
 
@@ -133,6 +134,6 @@ If the current Issue has a parent but `$PARENT_REPO` or the parent Issue number 
 
 ### Completion
 
-1. Re-run the test suite to confirm all acceptance criteria are GREEN, including any added while handling hidden requirements.
+1. Confirm that every acceptance criterion is GREEN, including any added while handling hidden requirements: re-run the test suite, and for criteria without a test, make sure the decided check was carried out on the final state of the change.
 2. If a new child or sibling Issue was created, verify the GitHub registration before reporting completion: the created Issue number, all 4 `learning_context` fields (`background` / `hints` / `references` / `pre_implementation_checklist`) in the new Issue's body, and the new Issue's number/title/URL reflected in the parent or current Issue body. If any check fails, do not report completion — resolve the cause and re-verify.
-3. Report completion to the user and prompt them to commit and create a PR.
+3. Report completion to the user, listing for each criterion without a test how it was checked, the result, and why no test was needed. Then prompt them to commit and create a PR.

@@ -92,9 +92,10 @@ Pass the finalized comment list and resolution plan as Discovery output, then st
 
 ## Implementation Phase TDD Cycle (overrides feature-dev Phase 5)
 
-Complete each comment fix one at a time using RED → GREEN → REFACTOR.
+Read `../../references/tdd-cycle.md` first and follow it, treating each comment fix as one acceptance criterion:
 
-See `../../references/tdd-cycle.md` for the full rules.
+1. Before implementing, decide for each comment fix whether it needs a test, and show the user the decision table (for fixes without a test, how they will be checked and why no test is needed). Include it when asking for approval to start implementation.
+2. Complete each comment fix one at a time: RED → GREEN → REFACTOR if it needs a test, the decided check if it does not.
 
 ### Invariant Sweep for Scenario Comments
 
@@ -131,6 +132,8 @@ AskUserQuestion(
   }]
 )
 ```
+
+For each fix without a test, add how it was checked, the result, and why no test was needed to its entry.
 
 Under 「自分で見つけた穴」, show the following for each invariant swept, so the user can tell these changes apart from the ones reviewers asked for. Omit the section if no comment was marked `[場面]`.
 
