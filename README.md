@@ -64,7 +64,7 @@ GitHub Issue の実装と PR レビューコメント対応を TDD で進める�
 
 - Issue 番号からリポジトリ・要件を自動取得し `feature-dev` 7-Phase Workflow へ委譲
 - PR レビューコメントを 要対応 / 推奨対応 / 対応不要 に分類し、ユーザー確認後に対応
-- 実装フェーズは受入基準ごとに RED → GREEN → REFACTOR を強制
+- 実装フェーズは受入基準ごとにテストの要否を先に決め、要るものは RED → GREEN → REFACTOR、要らないものは決めた方法で確かめる
 - 実装完了後、各 PR コメントに GitHub 上で個別返信
 
 **前提条件:** `gh` CLI インストール済み・GitHub 認証済み・`feature-dev@claude-plugins-official` と `commit-commands@claude-plugins-official` がインストール済み
