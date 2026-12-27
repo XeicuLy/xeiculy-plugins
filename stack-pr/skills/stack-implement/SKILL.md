@@ -7,7 +7,7 @@ description: >
   order, gates on user approval, then loops dev-workflow:implement-issue → /create-commit:commit
   → the official gh-stack skill per Issue. Not for a single standalone Issue with no dependents
   (use dev-workflow:implement-issue directly), and not for resolving PR review comments.
-allowed-tools: Bash(gh repo view *) Bash(gh issue view *) Bash(git branch --list *) Bash(git branch -D issue-*) Bash(git rev-parse *) Bash(git worktree list*) AskUserQuestion Skill(dev-workflow:implement-issue *) SlashCommand(/create-commit:commit) Skill(gh-stack:gh-stack *)
+allowed-tools: Bash(gh extension list) Bash(gh repo view *) Bash(gh issue view *) Bash(git branch --list *) Bash(git branch -D issue-*) Bash(git rev-parse *) Bash(git worktree list*) AskUserQuestion Skill(dev-workflow:implement-issue *) SlashCommand(/create-commit:commit) Skill(gh-stack *)
 ---
 
 # Stack Implement Skill
@@ -15,6 +15,22 @@ allowed-tools: Bash(gh repo view *) Bash(gh issue view *) Bash(git branch --list
 ## Pre-Phase: Resolve Dependency Graph and Detect Resume State
 
 **Input**: parent Issue number (required, from the user or caller).
+
+0. **Check prerequisites** before anything else. Both of the following must be available:
+   - The `gh stack` extension: `Bash(command="gh extension list")` lists `github/gh-stack`.
+   - The official skill: the skills available in this session include one named exactly `gh-stack`.
+
+   If either is missing, halt here — before resolving the graph and before asking for any
+   approval — and show the user only the command(s) for what is missing:
+
+   ```bash
+   gh extension install github/gh-stack
+   gh skill install github/gh-stack skills/gh-stack/SKILL.md --agent claude-code --scope user
+   ```
+
+   Do not install them yourself, and do not run `gh stack` commands directly as a substitute for
+   the missing skill. If the skill was installed but is not listed, ask the user to start a new
+   session and re-invoke this skill.
 
 1. Detect the current repository:
    ```bash
@@ -28,7 +44,7 @@ allowed-tools: Bash(gh repo view *) Bash(gh issue view *) Bash(git branch --list
 3. **Resume detection.** First, for every Issue in the order from Step 2, compute its branch name
    using the Branch Naming Rule in `references/stack-workflow.md` (`issue-<Issue番号>-<slug>`) —
    these names are needed below regardless of which exit code the next call returns. Then delegate
-   `Skill(skill="gh-stack:gh-stack")` → `gh stack view --json` to list the branches already present
+   `Skill(skill="gh-stack")` → `gh stack view --json` to list the branches already present
    in the local stack. This call resolves against the **currently checked-out branch**, not a
    specific stack by number, so handle its non-zero exit codes explicitly instead of assuming valid
    JSON:
@@ -105,14 +121,14 @@ fully open chain has neither).
 
 <HARD-GATE>
 Do not invoke Skill(dev-workflow:implement-issue), SlashCommand(/create-commit:commit), or any
-write-facing `Skill(gh-stack:gh-stack)` delegation (`gh stack init`, `add`, `push`, `submit`, or any
+write-facing `Skill(gh-stack)` delegation (`gh stack init`, `add`, `push`, `submit`, or any
 other operation that changes local or remote state) for any Issue until the user has approved the
 "スタック実装順序（今回の実行対象）" list via AskUserQuestion. This applies on every invocation without
 exception — a fresh chain, a single remaining Issue after a resume, and a full re-run all gate the
 same way, since the order is re-derived from live state each time and could differ from what was
 approved previously (e.g. a dependency was added or removed on GitHub since the last run).
 
-The sole exceptions are Pre-Phase Step 3's resume detection: `Skill(skill="gh-stack:gh-stack")` →
+The sole exceptions are Pre-Phase Step 3's resume detection: `Skill(skill="gh-stack")` →
 `gh stack view --json`, and the local branch existence check that follows its exit code 2 case
 (`Bash(command="git branch --list ...")`). Both are read-only and are permitted before approval,
 since without them the Output Format above cannot distinguish 既にスタック済み from 今回の実行対象. No
@@ -142,7 +158,7 @@ them to re-invoke this skill so Pre-Phase re-resolves the graph from the correct
 ### Resume to Stack Top
 
 Immediately after the user selects "はい、この順序で実装してください" above — and before the Push Safety Net
-below — delegate `Skill(skill="gh-stack:gh-stack")` → `gh stack top` exactly once, regardless of
+below — delegate `Skill(skill="gh-stack")` → `gh stack top` exactly once, regardless of
 which branch the current invocation started on. Exit code 6 resume guidance (Pre-Phase Step 3) only
 tells the user to check out _some_ branch belonging to this chain, which may be a mid-chain Issue's
 branch rather than the top — and `gh stack add` in the Per-Issue Loop below requires being on the
@@ -164,7 +180,7 @@ problem and re-invoking this skill with the same parent Issue number re-runs thi
 
 Immediately after the "Resume to Stack Top" step above — and before Step 1 of the
 Per-Issue Loop below — if Pre-Phase Step 3 classified one or more Issues as **already stacked**,
-delegate `Skill(skill="gh-stack:gh-stack")` → `gh stack push` exactly **once**, covering the whole
+delegate `Skill(skill="gh-stack")` → `gh stack push` exactly **once**, covering the whole
 stack. `gh stack push` takes no branch argument: it always pushes every active branch in the
 current local stack non-atomically, so it cannot be scoped to a single Issue's branch, and a single
 delegation already re-pushes every already-stacked Issue's branch — do not repeat the call per
@@ -197,10 +213,10 @@ For each Issue in the approved "スタック実装順序（今回の実行対象
 2. **Delegate the stacking operation before implementation begins** (`references/stack-workflow.md`
    Operation Mapping):
    - If this is the first Issue in the approved list **and** Pre-Phase's resume detection found no
-     already-stacked branches at all (a genuinely fresh chain): `Skill(skill="gh-stack:gh-stack")`
+     already-stacked branches at all (a genuinely fresh chain): `Skill(skill="gh-stack")`
      → `gh stack init issue-<Issue番号>-<slug>`.
    - Otherwise (a later Issue in a fresh chain, or the first remaining Issue of a resumed run that
-     is continuing on top of an existing stack): `Skill(skill="gh-stack:gh-stack")` →
+     is continuing on top of an existing stack): `Skill(skill="gh-stack")` →
      `gh stack add issue-<Issue番号>-<slug>`.
 3. **Implement**: `Skill(skill="dev-workflow:implement-issue")`, passing this Issue's number. This
    runs that skill's own Pre-Phase (Issue fetch, parent resolution) and the full `feature-dev`
@@ -209,7 +225,7 @@ For each Issue in the approved "スタック実装順序（今回の実行対象
    `disable-model-invocation: true`; if Claude Code blocks the call, ask the user to run
    `/create-commit:commit` themselves and wait for their confirmation that a commit was created
    before continuing.
-5. **Push**, every Issue: `Skill(skill="gh-stack:gh-stack")` → `gh stack push`
+5. **Push**, every Issue: `Skill(skill="gh-stack")` → `gh stack push`
    (`references/stack-workflow.md`'s "push every Issue, submit once" rule — this keeps the branch
    backed up remotely without creating or updating any PR yet).
 6. Report this Issue's completion (implemented, committed, pushed) and continue to the next Issue
@@ -218,7 +234,7 @@ For each Issue in the approved "スタック実装順序（今回の実行対象
 ### Failure Handling (Interrupt / Resume)
 
 If any of steps 2–5 fails for an Issue — `dev-workflow:implement-issue` cannot reach all acceptance
-criteria GREEN, `/create-commit:commit` produces no new commit, or a `gh-stack:gh-stack` delegation
+criteria GREEN, `/create-commit:commit` produces no new commit, or a `gh-stack` delegation
 reports an error:
 
 - **Halt immediately.** Do not proceed to the next Issue in the list. Every later Issue's branch is
@@ -248,8 +264,8 @@ reports an error:
   commit) is left in place per the no-rollback rule above, so the retry on the next run computes
   the same `issue-<Issue番号>-<slug>` name and re-invokes the same `gh stack init`/`add` call
   against a branch that may already exist locally with no commits. Whether that delegation can
-  reuse an existing empty branch is up to `gh-stack:gh-stack`, not something this skill assumes —
-  if it reports an error for this reason, delegate `Skill(skill="gh-stack:gh-stack")` to check out
+  reuse an existing empty branch is up to `gh-stack`, not something this skill assumes —
+  if it reports an error for this reason, delegate `Skill(skill="gh-stack")` to check out
   the existing empty branch and continue on it if it supports resuming onto one; only if it does
   not, verify the stale branch is actually safe to discard before deleting it — never delete on
   name match alone:
@@ -280,10 +296,10 @@ Net above when the approved list was empty** (every Issue in the chain was alrea
 prior run pushed everything but `gh stack submit --auto` itself failed or was never reached):
 
 1. Delegate the final submit, exactly once for the whole chain:
-   `Skill(skill="gh-stack:gh-stack")` → `gh stack submit --auto`.
+   `Skill(skill="gh-stack")` → `gh stack submit --auto`.
 2. Report the full chain to the user: every Issue implemented in this run (plus any that were
    already stacked coming in), each one's branch name, and the resulting PR(s) (from
-   `gh stack submit`'s own output, or `Skill(skill="gh-stack:gh-stack")` → `gh stack view --json`
+   `gh stack submit`'s own output, or `Skill(skill="gh-stack")` → `gh stack view --json`
    if more detail is needed).
 
 ---

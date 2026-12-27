@@ -1,7 +1,7 @@
 # Stack Workflow Reference
 
 Maps each step of the `dev-workflow:implement-issue` loop to the `gh stack` operation that must
-be delegated to the official `Skill(skill="gh-stack:gh-stack")` at that point, plus the branch
+be delegated to the official `Skill(skill="gh-stack")` at that point, plus the branch
 naming rule that keeps `gh stack add` consistent with the Issue being implemented.
 
 > **Scope note**: This file does not re-document `gh stack` command flags, exit codes, or
@@ -88,6 +88,6 @@ Branch Naming Rule algorithm above for how to derive it precisely).
    - Delegate: gh stack submit --auto   # whole stack, once
 ```
 
-Every `gh stack *` call above is issued by invoking `Skill(skill="gh-stack:gh-stack")` with the
+Every `gh stack *` call above is issued by invoking `Skill(skill="gh-stack")` with the
 specific command as the instruction — the official skill is responsible for choosing the correct
 non-interactive flags (`--auto`, `--json`, explicit branch names) and for exit-code recovery.

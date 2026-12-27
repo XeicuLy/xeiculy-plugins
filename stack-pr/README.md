@@ -6,7 +6,24 @@
 
 Issue間の依存関係グラフの解決やスタックPRの運用（`gh stack` コマンド操作）は、gh-stackが公式配布するAIエージェント向けskillへ委譲する。これにより、`gh stack` コマンド仕様を本プラグイン側でreference化・保守する必要がなくなる。個別Issueの実装ループ自体は `dev-workflow:implement-issue` に委譲する設計とする。
 
-現時点では本プラグインの骨格（`plugin.json` と本README）のみを提供している。依存グラフ解決やgh-stack委譲対応表を扱う本体skillの実装は今後のリリースで追加される。
+## 機能
+
+- **stack-implement**: 親Issueのsub-issueを、依存関係の順に1本のスタックPRとして実装する
+  - sub-issueと `blockedBy` の関係から依存グラフを解決し、実装順序を1つに決める
+  - 順序をユーザーが承認したあと、Issueごとに `dev-workflow:implement-issue` → `/create-commit:commit` → `gh stack push` を繰り返す
+  - 最後のIssueが終わったら、スタック全体のPRをまとめて作成する
+  - 失敗したら止まる。同じ親Issue番号で実行し直すと、残りのIssueから再開する
+
+## 使い方
+
+親Issueの番号を渡す:
+
+```text
+「#86 の子Issue群をスタックで実装して」
+「依存Issue群をスタックPRで実装して」
+```
+
+sub-issueを持つ親Issueが必要。`task-planner` で作成したIssueは、そのまま使える。
 
 ## 前提条件
 
@@ -17,12 +34,14 @@ Issue間の依存関係グラフの解決やスタックPRの運用（`gh stack`
   ```
 - gh-stack公式のAIエージェント向けskillがインストール済みであること:
   ```bash
-  gh skill install github/gh-stack skills/gh-stack/SKILL.md --agent claude-code
+  gh skill install github/gh-stack skills/gh-stack/SKILL.md --agent claude-code --scope user
   ```
+  `gh-stack` という名前のskillとして入る。`--scope user` を付けないと、作業中のリポジトリの中にskillのファイルが作られる。
+- 次のプラグインがインストール済みであること: `dev-workflow`、`create-commit`
+
+gh-stackのextensionかskillが見つからないときは、`stack-implement` が最初に入れ方を案内して止まる。
 
 ## インストール
-
-> **Note:** 本プラグインは現時点でスケルトンのみを提供しており、`marketplace.json` への登録は別Issueで対応予定。登録が完了すると、以下のコマンドでインストールできるようになる。
 
 ```bash
 /plugin install stack-pr@xeiculy-plugins
