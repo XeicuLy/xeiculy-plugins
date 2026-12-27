@@ -44,6 +44,8 @@ T1 and T2 can be implemented in parallel.
 - T2: `background` explains the benefit of isolating the API client layer. `hints` reference `src/api/client.ts` to avoid duplicating HTTP configuration. `references` include file:line pointers. `pre_implementation_checklist` has 3 items. No issues.
 - T3: `background` explains why T1 and T2 must be complete before implementation. `hints` reference existing page component patterns and router configuration. `references` include file:line pointers. `pre_implementation_checklist` has 4 items. No issues.
 
+**Verification check**: T1–T3 all change behavior, so each has a test. None of them only copies values from a document or configuration file. No issues.
+
 ---
 
 ## Phase 6 Input: github-issue-creator Payload

@@ -5,7 +5,7 @@
 Every task designed by AI should be "the smallest meaningful unit of change that can be independently reverted." Specifically, it must satisfy the following 4 conditions:
 
 - Can be merged without breaking the application
-- Includes both implementation and tests
+- Includes both the implementation and a way to verify it (for a task that changes behavior, that means its tests are in the same task)
 - Can be reverted without affecting other tasks
 - A reviewer can review it within 2–3 hours
 
@@ -63,6 +63,8 @@ flowchart TD
 | Lines changed (incl. tests) |   200–500    |  1,000  |
 |      Test code volume       | 0.5x–2x impl |    -    |
 
+Test code volume applies only to tasks that change behavior.
+
 If the cohesion of changes is high, do not force a split even if the size exceeds the guideline. Size is a supplementary metric only.
 
 ---
@@ -71,7 +73,7 @@ If the cohesion of changes is high, do not force a split even if the size exceed
 
 ### Always combine into the same task
 
-- Implementation code ⇔ Test code (never merge implementation without tests)
+- Implementation code ⇔ Test code (never merge a behavior change without its tests)
 - UI component ⇔ Tests for that component
 - Store ⇔ Store tests
 - Custom hooks / composables ⇔ Their tests
@@ -86,10 +88,10 @@ If the cohesion of changes is high, do not force a split even if the size exceed
 
 ---
 
-## 6 Perspectives for Evaluating a Task List
+## 7 Perspectives for Evaluating a Task List
 
 1. **Granularity check**: Is each task size appropriate? Are there any that are too large or too small?
-2. **Cohesion check**: Are implementation and tests in the same task?
+2. **Cohesion check**: Are the implementation and the way to verify it in the same task? For behavior changes, are the tests included?
 3. **Independence check**: Can each task be reverted independently? Does the app work correctly after merging?
 4. **Dependency mapping**: Are dependencies between tasks clear? Are tasks that can be implemented in parallel identified?
 5. **Improvement proposals**: If there are problems, specific recommendations on which tasks to split or consolidate
@@ -99,3 +101,7 @@ If the cohesion of changes is high, do not force a split even if the size exceed
    - `references` specify WHAT to look for, not just where (e.g., `src/stores/user.ts:15 — defineStore のアクション定義パターンを確認する`)
    - `references` include at least one external documentation link when the technology may be unfamiliar
    - `pre_implementation_checklist` contains 3–5 concrete items to verify before coding
+7. **Verification check**: Does each task really need a new test?
+   - Behavior changes have a test. Tasks that only change documents or configuration values, or only do research, have a concrete way to check them and a reason for not adding a test instead
+   - No task adds a test that only copies values from a document or configuration file
+   - See "Choosing the Verification Criterion" in `../../github-issue-creator/SKILL.md` for how to decide

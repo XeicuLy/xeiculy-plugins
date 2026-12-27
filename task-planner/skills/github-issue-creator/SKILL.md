@@ -25,7 +25,7 @@ The following information is passed from the caller (confirm with the user if mi
 
 - **Requirements summary**: Feature overview, target users, key specifications
 - **Adopted architecture**: Selected approach and its design policy
-- **Task list**: Title, summary, changed files, and dependencies for each task
+- **Task list**: Title, summary, changed files, how to verify it, and dependencies for each task
 
 ---
 
@@ -39,6 +39,7 @@ Validation items:
 - If the optional `depends_on` field is specified for each child_issue, all referenced values must be identifiers in `child_issues`
 - If the caller explicitly passes a `dependency_table`, the dependency pairs in `dependency_table` must exactly match the dependency pairs represented by `child_issues[*].depends_on`
 - Required fields such as title and changed file paths must be present
+- If the optional `verification` field is specified with `kind: "check"`, both `how` and `reason` must be present
 
 On failure: Report validation error details to the user and halt processing.
 
@@ -167,7 +168,7 @@ If `.github/ISSUE_TEMPLATE/task-child.md` exists, follow its section structure. 
 ## 受入基準
 
 - [ ] 実装が完了している
-- [ ] テストが追加・更新されている
+- [ ] [確かめ方の基準。「Choosing the Verification Criterion」に従って1つだけ書く]
 - [ ] レビュアーが変更内容を理解できる
 
 <!-- learning_context が存在する場合のみ出力する -->
@@ -194,6 +195,20 @@ If `.github/ISSUE_TEMPLATE/task-child.md` exists, follow its section structure. 
 
 - [ ] [learning_context.pre_implementation_checklist[] を - [ ] 形式で記載する]
 ```
+
+### Choosing the Verification Criterion
+
+Write exactly one verification criterion in 受入基準 for each child Issue. If the task has a `verification` field, follow it. Otherwise, decide from what the task changes:
+
+| What the task changes                                                       | Criterion to write                                                        |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Behavior: anything that is executed, including scripts, hooks, and CI logic | `- [ ] 変わった動き（<動き>）を確かめるテストが追加・更新されている`      |
+| Only documents or configuration values, or research that produces no code   | `- [ ] <確かめ方> で確かめてある（新しいテストは足さない。理由: <理由>）` |
+
+- If a task does both, or you are unsure, treat it as a behavior change.
+- `<確かめ方>` must be something that can actually be carried out and can fail, such as running a command, an official validator, or looking at the screen.
+- When the second criterion is used, do not ask for tests anywhere else in the Issue (実装要件, 実装前チェックリスト).
+- This also applies when following `.github/ISSUE_TEMPLATE/task-child.md`: if that template asks for tests in every Issue, replace that line with the criterion chosen here.
 
 `--parent` / `--blocked-by` フラグを使用する前に `gh --version` で 2.94.0 以上であることを確認する。
 

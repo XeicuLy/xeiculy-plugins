@@ -13,16 +13,17 @@ Format definition for information passed to the `task-planner:github-issue-creat
 
 ## Fields for each child_issues element
 
-| Field              | Type     | Required | Description                                              |
-| ------------------ | -------- | -------- | -------------------------------------------------------- |
-| `id`               | string   | ✅       | Local task identifier (e.g., `T1`, `T2`)                 |
-| `title`            | string   | ✅       | Task title (e.g., `Piniaストアの型定義追加`)             |
-| `summary`          | string   | ✅       | What this task implements or changes (1–2 sentences)     |
-| `changed_files`    | array    | ✅       | List of changed files (see below)                        |
-| `notes`            | string   | —        | Design constraints or caveats                            |
-| `requirements`     | string[] | —        | Implementation requirements (what to do, in bullet form) |
-| `depends_on`       | string[] | —        | Array of child_issue IDs this task depends on            |
-| `learning_context` | object   | —        | 教育的コンテキスト                                       |
+| Field              | Type     | Required | Description                                                                                                 |
+| ------------------ | -------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `id`               | string   | ✅       | Local task identifier (e.g., `T1`, `T2`)                                                                    |
+| `title`            | string   | ✅       | Task title (e.g., `Piniaストアの型定義追加`)                                                                |
+| `summary`          | string   | ✅       | What this task implements or changes (1–2 sentences)                                                        |
+| `changed_files`    | array    | ✅       | List of changed files (see below)                                                                           |
+| `notes`            | string   | —        | Design constraints or caveats                                                                               |
+| `requirements`     | string[] | —        | Implementation requirements (what to do, in bullet form)                                                    |
+| `depends_on`       | string[] | —        | Array of child_issue IDs this task depends on                                                               |
+| `learning_context` | object   | —        | 教育的コンテキスト                                                                                          |
+| `verification`     | object   | —        | How the task is verified (see below). If omitted, `github-issue-creator` decides from what the task changes |
 
 ## Fields for each learning_context object
 
@@ -32,6 +33,22 @@ Format definition for information passed to the `task-planner:github-issue-creat
 | `hints`                        | string[] | —        | 実装時に役立つヒント・注意点           |
 | `references`                   | string[] | —        | 参考にすべきファイルパスや外部リンク   |
 | `pre_implementation_checklist` | string[] | —        | 実装前に確認すべき項目のチェックリスト |
+
+## Fields for each verification object
+
+| Field    | Type   | Required | Description                                                                              |
+| -------- | ------ | -------- | ---------------------------------------------------------------------------------------- |
+| `kind`   | string | ✅       | `test` (behavior changes) or `check` (documents, configuration values, or research only) |
+| `how`    | string | —        | `test`: 確かめる動き / `check`: 確かめ方（`check` では必須）                             |
+| `reason` | string | —        | テストを足さない理由（`check` では必須）                                                 |
+
+```json
+{
+  "kind": "check",
+  "how": "`pnpm lint` の実行と、README のリンクを開くこと",
+  "reason": "文書だけの変更で、テストにすると文面を書き写すだけになる"
+}
+```
 
 ## Fields for each changed_files element
 
@@ -60,6 +77,10 @@ Format definition for information passed to the `task-planner:github-issue-creat
         { "path": "src/stores/favorites.test.ts", "op": "CREATE" }
       ],
       "depends_on": [],
+      "verification": {
+        "kind": "test",
+        "how": "お気に入りの登録・解除・一覧取得で、状態が正しく変わる"
+      },
       "learning_context": {
         "background": "Piniaはデフォルトで型安全なので、ストア定義とアクションを型付きで実装することで、コンポーネント側の型推論が自動的に機能する。",
         "hints": [
