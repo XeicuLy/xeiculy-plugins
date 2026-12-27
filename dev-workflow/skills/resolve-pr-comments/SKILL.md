@@ -139,9 +139,23 @@ Under 「自分で見つけた穴」, show the following for each invariant swep
 - 直した穴: <場面> → <修正内容>（なければ「なし」）
 - 未対応の穴: <場面> → <PR の範囲を超える理由>（なければ省略）
 
-If there are open holes, ask in the same `AskUserQuestion` call whether to fix them in this PR or leave them.
+If there are open holes, add a second question to the same `AskUserQuestion` call:
 
-If "問題なし、コミットへ" is selected, proceed to commit. If "修正が必要", address the feedback first.
+```text
+{
+  "question": "次の穴は PR の範囲を超えるため、直していません。どうしますか?\n\n<未対応の穴の一覧>",
+  "header": "未対応の穴",
+  "options": [
+    { "label": "残す", "description": "この PR では直さず、未対応であることを返信に書く" },
+    { "label": "この PR で直す", "description": "直してから、もう一度この確認に戻る" }
+  ],
+  "multiSelect": false
+}
+```
+
+Proceed to commit only when the answer to 実装確認 is "問題なし、コミットへ" and, if it was asked, the answer to 未対応の穴 is "残す".
+
+For any other answer, including when the two answers disagree or a free-text answer asks for a change (e.g. fixing only some of the holes), make the requested changes, redo the Invariant Sweep for the invariants they touch, and return to the start of this section to ask again with the updated content. An earlier approval does not cover changes made after it.
 
 ### Commit, Push, and Get Hash
 
