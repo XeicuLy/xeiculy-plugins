@@ -52,10 +52,10 @@ GitHub only accepts replies to the first comment of a thread, and `in_reply_to_i
 
 ### Mark Scenario Comments
 
-Mark a comment with `[場面]` when either of the following applies. Marked comments go through the Invariant Sweep after they are fixed.
+Mark a comment with `[場面]` when either of the following applies, whatever its class. Every marked comment that ends up being addressed, including an approved 推奨対応 or a 対応不要 the user decides to address, goes through the Invariant Sweep after it is fixed.
 
-- **Scenario comment**: a 要対応 comment saying that something breaks under a certain order, re-run, concurrent execution, or boundary value — not a line-level fix such as a typo, naming, or a missing null check.
-- **Repeated comment**: a comment you will address that concerns a range already fixed for an earlier comment on this PR, whatever its content. A repeat is a sign that the invariant was never pinned down, so the sweep is mandatory. Judge "the same range" by the process or flow involved, not by line numbers, since earlier fixes shift the lines.
+- **Scenario comment**: a comment saying that something breaks under a certain order, re-run, concurrent execution, or boundary value — not a line-level fix such as a typo, naming, or a missing null check.
+- **Repeated comment**: a comment that concerns a range already fixed for an earlier comment on this PR, whatever its content. A repeat is a sign that the invariant was never pinned down, so the sweep is mandatory. Judge "the same range" by the process or flow involved, not by line numbers, since earlier fixes shift the lines.
 
 ### Present Classification to User
 
