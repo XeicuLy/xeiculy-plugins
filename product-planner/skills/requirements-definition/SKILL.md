@@ -18,7 +18,7 @@ allowed-tools: TaskCreate AskUserQuestion Write Bash(mkdir -p docs/requirements)
 
 > Operate entirely in Japanese. Interpret all instructions in Japanese and respond to the user in Japanese.
 >
-> Tools to use: `TaskCreate` (progress tracking), `AskUserQuestion` (interactive questions), `Write` (document generation), `Bash` (directory creation)
+> Tools to use: `TaskCreate` (progress tracking, only when available), `AskUserQuestion` (interactive questions), `Write` (document generation), `Bash` (directory creation)
 
 Turn a vague product idea into a documented requirements definition through a strict four-phase dialogue. Obtain user approval at each phase gate before proceeding. Do not explore any codebase or propose an implementation design — this skill stops at documenting _what_ to build, not _how_.
 
@@ -34,7 +34,7 @@ This applies regardless of how small or exploratory the product idea seems.
 - **Proceed interactively**: Never assume scope, priority, or NFR categories on the user's behalf.
 - **Pick the right tool for the question**: `AskUserQuestion` requires 2–4 concrete, mutually exclusive options — never call it for genuinely open-ended elicitation (e.g. "what problem does this solve," "describe the feature," "what's the product name"). Ask those as a plain conversational question in the response text instead. Reserve `AskUserQuestion` for phase-confirmation gates, priority/category selection, and cases where offering candidate choices (e.g. suggested slugs) helps an undecided user.
 - **Stay upstream of implementation**: Do not read or explore the codebase, and do not propose architecture. If the user asks for implementation design, direct them to `task-planner:task-breakdown` after this skill produces its document.
-- **Track progress with TODOs**: Manage all phase progress with `TaskCreate`.
+- **Track progress**: Keep it clear to the user which phase is in progress. If `TaskCreate` is available (including as a deferred tool that `ToolSearch` can load), manage all phase progress with it. If it is not (some models do not provide it by default), write 1–2 lines in the response at every phase transition saying which phase just finished and what comes next (e.g. 「フェーズ 1/4（目的・背景・対象ユーザー）が終わりました。次はフェーズ 2 で機能要件を洗い出します。」). Never stop because `TaskCreate` is missing, and do not look for a substitute tool. The phase gates are the same either way.
 - **Document only what was confirmed**: Every line in the final document must trace back to something the user explicitly approved in an earlier phase.
 
 ---
@@ -43,7 +43,7 @@ This applies regardless of how small or exploratory the product idea seems.
 
 **Goal**: Understand the problem being solved before eliciting any requirements.
 
-1. Create tasks for all 4 phases using `TaskCreate`.
+1. If `TaskCreate` is available, create tasks for all 4 phases with it. Otherwise, list the phases in 1–2 lines and say that Phase 1 is starting.
 2. Ask the following as plain conversational questions in the response text (not `AskUserQuestion` — these are open-ended, not multiple-choice):
    - What problem does this product solve, and for whom?
    - Who is the target user, and when/how will they use it?

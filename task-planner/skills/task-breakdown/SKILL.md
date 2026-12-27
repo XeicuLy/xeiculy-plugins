@@ -21,7 +21,7 @@ allowed-tools: TaskCreate AskUserQuestion Agent Skill
 
 > Operate entirely in Japanese. Interpret all instructions in Japanese and respond to the user in Japanese.
 >
-> Tools to use: `TaskCreate` (progress tracking), `AskUserQuestion` (interactive questions), `Agent` (sub-agent launch), `Skill` (skill delegation)
+> Tools to use: `TaskCreate` (progress tracking, only when available), `AskUserQuestion` (interactive questions), `Agent` (sub-agent launch), `Skill` (skill delegation)
 
 Systematically progress through implementation preparation from requirement clarification to GitHub Issue creation. Obtain user approval at each phase gate before proceeding.
 
@@ -38,7 +38,7 @@ This applies to all task decompositions regardless of scope or complexity.
 - **Proceed interactively**: Use `AskUserQuestion` with multiple-choice options for ambiguities. Never proceed on assumptions.
 - **Understand before acting**: Explore the codebase before proceeding to design and decomposition.
 - **Decompose by revert unit**: Each task must be "the smallest meaningful unit of change that can be independently reverted."
-- **Track progress with TODOs**: Manage all phase progress with `TaskCreate`.
+- **Track progress**: Keep it clear to the user which phase is in progress. If `TaskCreate` is available (including as a deferred tool that `ToolSearch` can load), manage all phase progress with it. If it is not (some models do not provide it by default), write 1–2 lines in the response at every phase transition saying which phase just finished and what comes next (e.g. 「フェーズ 2/6（コードベース探索）が終わりました。次はフェーズ 3 で要件を明確にします。」). Never stop because `TaskCreate` is missing, and do not look for a substitute tool. The phase gates are the same either way.
 
 ---
 
@@ -46,7 +46,7 @@ This applies to all task decompositions regardless of scope or complexity.
 
 **Goal**: Correctly understand what the user wants to achieve.
 
-1. Create tasks for all phases using `TaskCreate`.
+1. If `TaskCreate` is available, create tasks for all phases with it. Otherwise, list the phases in 1–2 lines and say that Phase 1 is starting.
 2. Review the requirements the user entered; if there are clearly ambiguous points, use `AskUserQuestion` to ask multiple-choice questions.
 3. Summarize your understanding and confirm alignment with `AskUserQuestion`.
    - Example options: `["はい、その通りです", "修正が必要です"]`
