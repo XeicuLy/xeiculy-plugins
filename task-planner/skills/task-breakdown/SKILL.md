@@ -38,7 +38,7 @@ This applies to all task decompositions regardless of scope or complexity.
 - **Proceed interactively**: Use `AskUserQuestion` with multiple-choice options for ambiguities. Never proceed on assumptions.
 - **Understand before acting**: Explore the codebase before proceeding to design and decomposition.
 - **Decompose by revert unit**: Each task must be "the smallest meaningful unit of change that can be independently reverted."
-- **Track progress**: Keep it clear to the user which phase is in progress. If `TaskCreate` is available, manage all phase progress with it. If it is not (some models do not provide it by default), write 1–2 lines in the response at every phase transition saying which phase just finished and what comes next (e.g. 「フェーズ 2/6（コードベース探索）が終わりました。次はフェーズ 3 で要件を明確にします。」). Never stop because `TaskCreate` is missing, and do not look for a substitute tool. The phase gates are the same either way.
+- **Track progress**: Keep it clear to the user which phase is in progress. If `TaskCreate` is available (including as a deferred tool that `ToolSearch` can load), manage all phase progress with it. If it is not (some models do not provide it by default), write 1–2 lines in the response at every phase transition saying which phase just finished and what comes next (e.g. 「フェーズ 2/6（コードベース探索）が終わりました。次はフェーズ 3 で要件を明確にします。」). Never stop because `TaskCreate` is missing, and do not look for a substitute tool. The phase gates are the same either way.
 
 ---
 

@@ -59,9 +59,9 @@ cc --plugin-dir /path/to/task-planner
 
 ### 進み具合の表示
 
-フェーズの切り替わりで、今どこにいて次に何をするかを本文に表示する。
+`TaskCreate` が使えるときは、タスクの一覧に表示する。使えないときは、フェーズの切り替わりで、終わったフェーズと次にすることを本文に表示する。
 
-`TaskCreate` が使えるモデルでは、タスクの一覧にも表示する。新しいモデルでは標準で使えないため、一覧がほしいときは次のように起動する（[公式ドキュメント](https://code.claude.com/docs/en/tools-reference#task-tool-availability)）:
+新しいモデルでは、バックグラウンドとクラウドのセッションを除き、`TaskCreate` を標準では使えない。一覧がほしいときは次のように起動する（[公式ドキュメント](https://code.claude.com/docs/en/tools-reference#task-tool-availability)）:
 
 ```bash
 CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude
