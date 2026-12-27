@@ -50,6 +50,13 @@ GitHub only accepts replies to the first comment of a thread, and `in_reply_to_i
 | **推奨対応** | Nitpicks, style, maintainability — confirm with user before fixing |
 | **対応不要** | Already fixed, out of scope, intentional design                    |
 
+### Mark Scenario Comments
+
+Mark a comment with `[場面]` when either of the following applies. Marked comments go through the Invariant Sweep after they are fixed.
+
+- **Scenario comment**: a 要対応 comment saying that something breaks under a certain order, re-run, concurrent execution, or boundary value — not a line-level fix such as a typo, naming, or a missing null check.
+- **Repeated comment**: a comment you will address that concerns a range already fixed for an earlier comment on this PR, whatever its content. A repeat is a sign that the invariant was never pinned down, so the sweep is mandatory. Judge "the same range" by the process or flow involved, not by line numbers, since earlier fixes shift the lines.
+
 ### Present Classification to User
 
 ```text
@@ -66,6 +73,8 @@ GitHub only accepts replies to the first comment of a thread, and `in_reply_to_i
 ```
 
 For a comment inside a thread (`reply_to_id` differs from `comment_id`), show the first comment's ID as well: `[comment_id: <ID>, スレッド先頭: <reply_to_id>]`.
+
+For a comment marked `[場面]`, put the mark right after the ID: `[comment_id: <ID>] [場面] [ファイル:行] ...`.
 
 Use `AskUserQuestion` to confirm 推奨対応 items, then finalize the list of comments to address.
 
@@ -87,6 +96,18 @@ Complete each comment fix one at a time using RED → GREEN → REFACTOR.
 
 See `../../references/tdd-cycle.md` for the full rules.
 
+### Invariant Sweep for Scenario Comments
+
+Fixing only the scenario a comment points out leaves neighboring scenarios broken, and the next review comes back to the same range. After fixing each comment marked `[場面]`, and before committing:
+
+1. **State the invariant**: write in one line what the comment is trying to protect, as a condition that must always hold rather than as the reported scenario (e.g. 「verify-ci が見た最新のタグが、deploy と release のときにもまだ最新である」, not 「古い run を Re-run すると上書きされる」). If comments share an invariant, sweep them together. For a repeated comment, restate the invariant so that it also covers the earlier comments on that range.
+2. **List the scenarios that touch it**: other entry points, ways of re-running (whole or partial), reordered steps, concurrent runs or another run finishing first, failure partway through, and boundary values. Also list the other places that state or rely on the same condition (docs, comments, other checks), since they can contradict the fix.
+3. **Check the fix against each of them**: confirm the invariant holds in every one, and handle each hole where it does not:
+   - **Within the PR's scope**: fix it with the same cycle as the comments, and include it in the same commit.
+   - **Beyond the PR's scope** (e.g. it requires changing an unrelated feature): do not fix it. Report it as an open hole in the implementation confirmation and let the user decide.
+
+Keep the holes found here separate from the classification list; they are not reviewer comments and have no `comment_id`.
+
 ---
 
 ## Post-Phase: Reply to Each GitHub PR Comment
@@ -100,7 +121,7 @@ Before committing, use `AskUserQuestion` to present the changes and obtain appro
 ```text
 AskUserQuestion(
   questions=[{
-    "question": "以下の修正内容を確認してください。問題なければコミットに進みます。\n\n<対応した修正の一覧>",
+    "question": "以下の修正内容を確認してください。問題なければコミットに進みます。\n\n## 指摘への対応\n<対応した修正の一覧>\n\n## 自分で見つけた穴\n<洗い直しの結果>",
     "header": "実装確認",
     "options": [
       { "label": "問題なし、コミットへ", "description": "このままコミットフェーズへ進む" },
@@ -110,6 +131,15 @@ AskUserQuestion(
   }]
 )
 ```
+
+Under 「自分で見つけた穴」, show the following for each invariant swept, so the user can tell these changes apart from the ones reviewers asked for. Omit the section if no comment was marked `[場面]`.
+
+- 不変条件: <1行> （関係する指摘: <comment_id>）
+- 確かめた場面: <場面の一覧>
+- 直した穴: <場面> → <修正内容>（なければ「なし」）
+- 未対応の穴: <場面> → <PR の範囲を超える理由>（なければ省略）
+
+If there are open holes, ask in the same `AskUserQuestion` call whether to fix them in this PR or leave them.
 
 If "問題なし、コミットへ" is selected, proceed to commit. If "修正が必要", address the feedback first.
 
@@ -161,6 +191,8 @@ Write(file_path="<scratchpad>/pr-reply-<comment_id>.md", content="対応しま�
 **対応内容:** <具体的な修正内容の説明>
 **コミット:** <commit_hash>")
 ```
+
+（洗い直しで一緒に直した穴がある場合は、関係する指摘の返信に `**あわせて直した場面:** <不変条件> を守るため、<場面と修正内容>` の行を足す。未対応のまま残した穴があれば、それも書く）
 
 （対応不要の場合は `対応不要と判断しました。\n\n**理由:** <対応しなかった理由>` を書き出す）
 
