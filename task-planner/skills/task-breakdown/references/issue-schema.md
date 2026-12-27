@@ -36,11 +36,11 @@ Format definition for information passed to the `task-planner:github-issue-creat
 
 ## Fields for each verification object
 
-| Field    | Type   | Required | Description                                                                              |
-| -------- | ------ | -------- | ---------------------------------------------------------------------------------------- |
-| `kind`   | string | ✅       | `test` (behavior changes) or `check` (documents, configuration values, or research only) |
-| `how`    | string | —        | `test`: 確かめる動き / `check`: 確かめ方（`check` では必須）                             |
-| `reason` | string | —        | テストを足さない理由（`check` では必須）                                                 |
+| Field    | Type   | Required | Description                                                                                                                                                                                                                                      |
+| -------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kind`   | string | ✅       | `test` (behavior changes, including every bug fix in how code behaves), `unchanged` (code changes that keep behavior), or `check` (no executed code changes). See "Choosing the Verification Criterion" in `../../github-issue-creator/SKILL.md` |
+| `how`    | string | —        | `test`: 確かめる動き / `unchanged`・`check`: 確かめ方（この2つでは必須）                                                                                                                                                                         |
+| `reason` | string | —        | テストを足さない理由（`check` では必須）                                                                                                                                                                                                         |
 
 ```json
 {
@@ -104,6 +104,7 @@ Format definition for information passed to the `task-planner:github-issue-creat
         { "path": "src/api/favorites.ts", "op": "CREATE" },
         { "path": "src/api/favorites.test.ts", "op": "CREATE" }
       ],
+      "verification": { "kind": "test", "how": "お気に入りAPIを正しいパスとメソッドで呼び出し、結果を返す" },
       "depends_on": []
     },
     {
@@ -115,6 +116,7 @@ Format definition for information passed to the `task-planner:github-issue-creat
         { "path": "src/pages/FavoritesPage.test.ts", "op": "CREATE" },
         { "path": "src/router/index.ts", "op": "MODIFY" }
       ],
+      "verification": { "kind": "test", "how": "お気に入り登録した商品が一覧に表示される" },
       "depends_on": ["T1", "T2"]
     }
   ]

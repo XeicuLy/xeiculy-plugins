@@ -63,6 +63,7 @@ T1 and T2 can be implemented in parallel.
         { "path": "src/stores/favorites.ts", "op": "CREATE" },
         { "path": "src/stores/favorites.test.ts", "op": "CREATE" }
       ],
+      "verification": { "kind": "test", "how": "お気に入りの登録・解除・一覧取得で、状態が正しく変わる" },
       "requirements": [
         "favoritesストアを作成し、登録済みアイテムIDの配列を状態として保持する",
         "addFavorite / removeFavorite / fetchFavorites アクションを実装する",
@@ -97,6 +98,7 @@ T1 and T2 can be implemented in parallel.
         { "path": "src/api/favorites.ts", "op": "CREATE" },
         { "path": "src/api/favorites.test.ts", "op": "CREATE" }
       ],
+      "verification": { "kind": "test", "how": "お気に入りAPIを正しいパスとメソッドで呼び出し、結果を返す" },
       "requirements": [
         "GET /favorites, POST /favorites/:id, DELETE /favorites/:id の呼び出し関数を実装する",
         "エラーハンドリングを共通のAPIクライアントパターンに合わせる",
@@ -131,6 +133,7 @@ T1 and T2 can be implemented in parallel.
         { "path": "src/pages/FavoritesPage.test.ts", "op": "CREATE" },
         { "path": "src/router/index.ts", "op": "MODIFY" }
       ],
+      "verification": { "kind": "test", "how": "お気に入り登録した商品が一覧に表示される" },
       "requirements": [
         "FavoritesPage コンポーネントを作成し、favoritesストアと連携する",
         "/favorites ルートをルーターに追加する",

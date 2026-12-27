@@ -102,6 +102,6 @@ If the cohesion of changes is high, do not force a split even if the size exceed
    - `references` include at least one external documentation link when the technology may be unfamiliar
    - `pre_implementation_checklist` contains 3–5 concrete items to verify before coding
 7. **Verification check**: Does each task really need a new test?
-   - Behavior changes have a test. Tasks that only change documents or configuration values, or only do research, have a concrete way to check them and a reason for not adding a test instead
+   - Behavior changes, including every bug fix in how code behaves, have a test. Changes to code that keep its behavior are checked with existing tests. Tasks that change no executed code have a concrete way to check them and a reason for not adding a test
    - No task adds a test that only copies values from a document or configuration file
    - See "Choosing the Verification Criterion" in `../../github-issue-creator/SKILL.md` for how to decide
