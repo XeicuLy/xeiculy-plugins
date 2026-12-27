@@ -4,7 +4,7 @@
 
 ## 概要
 
-Issue間の依存関係グラフの解決やスタックPRの運用（`gh stack` コマンド操作）は、gh-stackが公式配布するAIエージェント向けskillへ委譲する。これにより、`gh stack` コマンド仕様を本プラグイン側でreference化・保守する必要がなくなる。個別Issueの実装ループ自体は `dev-workflow:implement-issue` に委譲する設計とする。
+スタックPRの運用（`gh stack` コマンド操作）は、gh-stackが公式配布するAIエージェント向けskillへ委譲する。これにより、`gh stack` コマンド仕様を本プラグイン側でreference化・保守する必要がなくなる。Issue間の依存関係グラフの解決は `stack-implement` が行い、個別Issueの実装は `dev-workflow:implement-issue` に委譲する。
 
 ## 機能
 
@@ -12,7 +12,7 @@ Issue間の依存関係グラフの解決やスタックPRの運用（`gh stack`
   - sub-issueと `blockedBy` の関係から依存グラフを解決し、実装順序を1つに決める
   - 順序をユーザーが承認したあと、Issueごとに `dev-workflow:implement-issue` → `/create-commit:commit` → `gh stack push` を繰り返す
   - 最後のIssueが終わったら、スタック全体のPRをまとめて作成する
-  - 失敗したら止まる。同じ親Issue番号で実行し直すと、残りのIssueから再開する
+  - 失敗したら止まる。そのスタックのブランチをチェックアウトして、同じ親Issue番号で実行し直すと、残りのIssueから再開する
 
 ## 使い方
 
@@ -27,7 +27,7 @@ sub-issueを持つ親Issueが必要。`task-planner` で作成したIssueは、�
 
 ## 前提条件
 
-- `gh` CLI がインストール済み・`gh auth login` でGitHub認証済みであること
+- `gh` CLI 2.94.0 以降がインストール済み・`gh auth login` でGitHub認証済みであること
 - gh-stack extension がインストール済みであること:
   ```bash
   gh extension install github/gh-stack
@@ -49,5 +49,5 @@ gh-stackのextensionかskillが見つからないときは、`stack-implement` �
 
 ## 設計方針
 
-- 依存グラフの解決や `gh stack` コマンドの実行はgh-stack公式skillへ委譲し、本プラグイン側で独自のコマンド仕様をreference化しない
+- `gh stack` コマンドの実行はgh-stack公式skillへ委譲し、本プラグイン側で独自のコマンド仕様をreference化しない
 - 個別Issueの実装ループは `dev-workflow:implement-issue` に委譲する

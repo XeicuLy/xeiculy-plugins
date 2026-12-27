@@ -66,7 +66,7 @@ exact slug for any given Issue depends on the literal ASCII content of its title
 Branch Naming Rule algorithm above for how to derive it precisely).
 
 ```text
-1. Resolve dependency order (out of scope here — see the future dependency-graph skill)
+1. Resolve dependency order (out of scope here — see `dependency-graph.md`)
 2. Issue #100:
    - Pre-Phase: fetch Issue #100
    - Delegate: gh stack init issue-100-stack-pr-gh-stack
