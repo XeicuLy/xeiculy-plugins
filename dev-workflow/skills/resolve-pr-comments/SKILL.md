@@ -117,7 +117,9 @@ After implementation and commit are complete, reply to each comment on GitHub in
 
 ### Confirm Implementation with User
 
-Before committing, use `AskUserQuestion` to present the changes and obtain approval:
+Once every fix and the Invariant Sweep are done, check the final state before asking: re-run the test suite and the decided check of every fix without a test. A later fix can break an earlier one, so do not reuse results from before the last change. If anything fails, fix it and check everything again.
+
+Then, before committing, use `AskUserQuestion` to present the changes and obtain approval:
 
 ```text
 AskUserQuestion(
@@ -133,7 +135,7 @@ AskUserQuestion(
 )
 ```
 
-For each fix without a test, add how it was checked, the result, and why no test was needed to its entry.
+For each fix without a test, add how it was checked, the result on the final state, and why no test was needed to its entry.
 
 Under 「自分で見つけた穴」, show the following for each invariant swept, so the user can tell these changes apart from the ones reviewers asked for. Omit the section if no comment was marked `[場面]`.
 

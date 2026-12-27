@@ -32,11 +32,13 @@ Present the decisions to the user before implementing:
 
 Implement the change → carry out the decided check → report what was run and its result. If the check fails, fix the change and check again. Existing tests must still pass.
 
+When there are multiple criteria, a later change can break one that was already checked. Once all of them are done, carry out every decided check again on the final state, and report those results.
+
 If the work turns out to need conditional logic or a behavior fix after all, go through the decision above again from step 1, and tell the user if the result changes.
 
 ## When a Criterion Counts as GREEN
 
-A criterion is GREEN when its test passes, or, if it was decided not to need a test, when the decided check has been carried out and confirmed it. A criterion with neither is not GREEN.
+A criterion is GREEN when its test passes, or, if it was decided not to need a test, when the decided check has been carried out on the final state and confirmed it. A criterion with neither is not GREEN.
 
 ## Test What Behavior, Not Implementation
 
