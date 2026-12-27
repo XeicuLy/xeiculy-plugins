@@ -1,5 +1,26 @@
 # Changelog
 
+## v2.2.0
+
+[compare changes](https://github.com/XeicuLy/xeiculy-plugins/compare/v2.1.0...v2.2.0)
+
+### ✨ Features
+
+- **resolve-pr-comments:** 場面の指摘を直したあとに不変条件を洗い直す手順を追加する ([#141](https://github.com/XeicuLy/xeiculy-plugins/pull/141))
+- **dev-workflow:** 受入基準ごとにテストの要否を先に判断する手順を追加する ([#142](https://github.com/XeicuLy/xeiculy-plugins/pull/142))
+- **task-planner:** タスクに合わせて確かめ方の受入基準を選ぶようにする ([#148](https://github.com/XeicuLy/xeiculy-plugins/pull/148))
+
+### 🐛 Bug Fixes
+
+- **resolve-pr-comments:** スレッド内コメントへの返信先をスレッドの最初のコメントにする ([#140](https://github.com/XeicuLy/xeiculy-plugins/pull/140))
+- **resolve-pr-comments:** コメントの取得と返信を引数を検証するスクリプト経由にする ([#143](https://github.com/XeicuLy/xeiculy-plugins/pull/143))
+- **stack-implement:** Gh-stack skill を実際の名前で呼び出す ([#146](https://github.com/XeicuLy/xeiculy-plugins/pull/146))
+- TaskCreate がなくてもフェーズを進められるようにする ([#147](https://github.com/XeicuLy/xeiculy-plugins/pull/147))
+
+### ❤️ Contributors
+
+- KAKI ([@XeicuLy](https://github.com/XeicuLy))
+
 ## v2.1.0
 
 [compare changes](https://github.com/XeicuLy/xeiculy-plugins/compare/v2.0.1...v2.1.0)
