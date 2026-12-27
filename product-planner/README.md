@@ -45,4 +45,14 @@ cc --plugin-dir /path/to/product-planner
 
 各フェーズ間にはハードゲートがあり、ユーザーの承認なしに次フェーズへ進まない。
 
+### 進み具合の表示
+
+フェーズの切り替わりで、今どこにいて次に何をするかを本文に表示する。
+
+`TaskCreate` が使えるモデルでは、タスクの一覧にも表示する。新しいモデルでは標準で使えないため、一覧がほしいときは次のように起動する（[公式ドキュメント](https://code.claude.com/docs/en/tools-reference#task-tool-availability)）:
+
+```bash
+CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude
+```
+
 生成されたドキュメントは `docs/requirements/<slug>.md` に保存され、続けて `task-planner:task-breakdown` に引き継いでタスク分解を進められる。
